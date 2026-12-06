@@ -1,0 +1,93 @@
+ip: i3c
+contract: { aw: 8, dw: 32 }
+base: 0x1000F000
+size: 0x100
+regs:
+  - name: ctrl
+    offset: 0x00
+    desc: controller enable, I2C mode, open-drain and IBI enable
+    fields:
+      - { name: en, bits: "0:0", sw: rw, hw: r, reset: 0 }
+      - { name: i2c_mode, bits: "1:1", sw: rw, hw: r, reset: 0 }
+      - { name: od_en, bits: "2:2", sw: rw, hw: r, reset: 0 }
+      - { name: ibi_en, bits: "3:3", sw: rw, hw: r, reset: 0, feature: ibi }
+  - name: status
+    offset: 0x04
+    desc: controller status
+    fields:
+      - { name: busy, bits: "0:0", sw: r, hw: w, volatile: true }
+      - { name: tx_empty, bits: "1:1", sw: r, hw: w, volatile: true }
+      - { name: tx_full, bits: "2:2", sw: r, hw: w, volatile: true }
+      - { name: rx_empty, bits: "3:3", sw: r, hw: w, volatile: true }
+      - { name: rx_full, bits: "4:4", sw: r, hw: w, volatile: true }
+      - { name: nack, bits: "5:5", sw: r, hw: w, volatile: true }
+      - { name: ibi_pend, bits: "6:6", sw: r, hw: w, volatile: true }
+  - name: clk_div
+    offset: 0x08
+    desc: open-drain and push-pull half-period dividers
+    fields:
+      - { name: od_div, bits: "15:0", sw: rw, hw: r, reset: 4 }
+      - { name: pp_div, bits: "31:16", sw: rw, hw: r, reset: 2 }
+  - name: cmd
+    offset: 0x0C
+    desc: command register (addr[6:0], rnw[7], len[15:8], op[17:16], stop[18])
+    fields:
+      - { name: val, width: 32, sw: w, hw: r, reset: 0 }
+  - name: tx_data
+    offset: 0x10
+    desc: transmit FIFO push
+    fields:
+      - { name: val, bits: "7:0", sw: w, hw: r, reset: 0 }
+  - name: rx_data
+    offset: 0x14
+    desc: receive FIFO pop
+    fields:
+      - { name: val, bits: "7:0", sw: r, hw: w, volatile: true, swacc: true }
+  - name: ibi_data
+    offset: 0x18
+    desc: captured in-band interrupt address and mandatory data byte
+    feature: ibi
+    fields:
+      - { name: addr, bits: "6:0", sw: r, hw: w, volatile: true }
+      - { name: rnw, bits: "7:7", sw: r, hw: w, volatile: true }
+      - { name: mdb, bits: "15:8", sw: r, hw: w, volatile: true }
+  - name: irq_raw
+    offset: 0x20
+    desc: raw interrupt status
+    fields:
+      - { name: val, bits: "3:0", sw: r, hw: w, volatile: true }
+  - name: irq_en
+    offset: 0x24
+    desc: interrupt enable mask
+    fields:
+      - { name: val, bits: "3:0", sw: rw, hw: r, reset: 0 }
+  - name: irq_sts
+    offset: 0x28
+    desc: masked interrupt status
+    fields:
+      - { name: val, bits: "3:0", sw: r, hw: w, volatile: true }
+  - name: irq_clr
+    offset: 0x2C
+    desc: write 1 to clear interrupt status
+    fields:
+      - { name: val, bits: "3:0", sw: w, hw: r, reset: 0 }
+  - name: irq_set
+    offset: 0x30
+    desc: write 1 to inject software interrupt
+    fields:
+      - { name: val, bits: "3:0", sw: w, hw: r, reset: 0 }
+  - name: arch_id
+    offset: 0xF4
+    desc: architecture identifier
+    fields:
+      - { name: val, width: 32, sw: r, hw: w, volatile: true }
+  - name: cap
+    offset: 0xF8
+    desc: hardware capability mask
+    fields:
+      - { name: val, width: 32, sw: r, hw: w, volatile: true }
+  - name: version
+    offset: 0xFC
+    desc: IP revision identifier
+    fields:
+      - { name: val, width: 32, sw: r, hw: w, volatile: true }

@@ -1,0 +1,69 @@
+name: i3c
+version: 0.1.0
+spec: '0.3'
+kind: ip
+lang: bsv
+identity:
+  slug: i3c-tapeout-bsv
+  display_name: MIPI I3C Basic controller
+  summary: MIPI I3C Basic v1.1.1 controller supporting push-pull SDR, open-drain I2C compatibility, CCC framing, ENTDAA, IBI and DMA requests.
+  category: interface
+  subcategories:
+  - i3c
+  - i2c
+  ip_family: i3c
+  integration_profile:
+  - apb4-slave
+  maturity: simulated
+contract:
+  version: 1
+  ctrl:
+    shape: flat
+    aw: 8
+    dw: 32
+  irq:
+  - name: irq
+    kind: level
+params:
+  depth:
+    type: int
+    default: 8
+    range:
+    - 4
+    - 64
+features:
+  ibi:
+    type: bool
+    default: false
+  dmaReq:
+    type: bool
+    default: false
+test:
+  unused:
+  - cmd
+  - tx_data
+  - irq_clr
+  - irq_set
+  extra:
+  - depth: 8
+    ibi: true
+    dmaReq: true
+emit:
+- kind: bsv
+  package: I3c
+  module: mkI3c
+  config_type: I3cCfg
+  interface: I3cIfc
+  ctrl: regs
+  pins:
+  - name: pins
+    type: I3cPins
+  - name: dma
+    type: I3cDmaPins
+    when:
+      dmaReq: true
+- kind: verilog-flat
+  bus: apb4
+deps:
+  hwcore: ^0.1
+  amba: ^0.1
